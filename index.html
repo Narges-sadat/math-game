@@ -167,10 +167,20 @@
   }
 
   /* ---------- Game screen ---------- */
+  .game-credit{
+    width:100%;
+    margin-top:50px;
+    text-align:center;
+    font-size:.85rem;
+    font-weight:800;
+    color:var(--dark);
+    opacity:.8;
+    letter-spacing:.2px;
+  }
   .topbar{
     width:100%;
     display:flex; align-items:center; justify-content:space-between;
-    margin-top:52px;
+    margin-top:8px;
   }
   .score-pill{
     background:var(--white);
@@ -315,7 +325,7 @@
   }
   .col-row .num-val{
     flex:1;
-    text-align:left;
+    text-align:right;
     letter-spacing:2px;
   }
   .col-line{
@@ -339,6 +349,7 @@
     gap:14px;
     justify-content:center;
     flex-wrap:wrap;
+    direction:ltr;
   }
   .tally-group{
     display:flex;
@@ -434,7 +445,6 @@
     transition:opacity .15s;
     flex-shrink:0;
   }
-  .unit-stick.group-gap{ margin-right:10px; }
   .unit-stick.struck{ opacity:.35; }
   .unit-stick.struck::after{
     content:'';
@@ -444,6 +454,25 @@
     background:#D14545;
     border-radius:2px;
   }
+  .tally-group-interactive{
+    position:relative;
+    display:inline-flex;
+    align-items:flex-end;
+    gap:6px;
+    margin-left:12px;
+  }
+  .unit-diag{
+    position:absolute;
+    left:0; top:17px;
+    width:61px; height:5px;
+    background:#FF6B9D;
+    border-radius:3px;
+    transform:rotate(-35deg);
+    transform-origin:left center;
+    cursor:pointer;
+  }
+  .unit-diag.struck{ opacity:.3; }
+  .unit-diag.struck::after{ content:none; }
   .unit-dot{
     width:28px; height:28px;
     border-radius:50%;
@@ -467,6 +496,43 @@
     font-size:1.1rem;
     color:var(--purple);
     margin-top:10px;
+  }
+
+  /* ---------- Number comparison (مقایسه اعداد) — grade 2 ---------- */
+  .compare-block{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:14px;
+    direction:ltr;
+    flex-wrap:wrap;
+  }
+  .compare-expr{
+    background:#fff;
+    border:4px solid var(--dark);
+    border-radius:18px;
+    padding:14px 20px;
+    font-size:1.7rem;
+    font-weight:900;
+    color:var(--dark);
+    box-shadow:4px 4px 0 rgba(58,46,92,.2);
+  }
+  .compare-slot{
+    width:52px; height:52px;
+    border-radius:50%;
+    background:var(--yellow);
+    border:4px dashed var(--dark);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:1.6rem;
+    font-weight:900;
+    color:var(--dark);
+    flex-shrink:0;
+  }
+  @media (max-width:420px){
+    .compare-expr{font-size:1.25rem; padding:10px 14px;}
+    .compare-slot{width:42px; height:42px; font-size:1.3rem;}
   }
 </style>
 </head>
@@ -515,6 +581,7 @@
         <button class="card-btn btn-pink" onclick="selectTopic('add')"><span class="emoji">➕</span> جمع</button>
         <button class="card-btn btn-purple" onclick="selectTopic('sub')"><span class="emoji">➖</span> تفریق</button>
         <button class="card-btn btn-orange" onclick="selectTopic('time')"><span class="emoji">🕐</span> ساعت</button>
+        <button class="card-btn btn-yellow" id="topicCompareBtn" onclick="selectTopic('compare')" style="display:none;"><span class="emoji">⚖️</span> مقایسه اعداد</button>
       </div>
     </div>
   </div>
@@ -522,6 +589,7 @@
   <!-- ===================== GAME SCREEN ===================== -->
   <div class="screen" id="screen-game">
     <button class="back-btn" onclick="goTo('screen-topic')">➡ بازگشت</button>
+    <div class="game-credit">طراح بازی: نرگس سادات خداشناس 🌸</div>
     <div class="topbar">
       <div class="score-pill">⭐ <span id="gameScoreVal">۰</span></div>
       <div class="topic-pill" id="gameTopicLabel"></div>
@@ -532,6 +600,7 @@
       <div class="column-holder" id="columnHolder" style="display:none; justify-content:center;"></div>
       <div class="tally-holder" id="tallyHolder" style="display:none; justify-content:center;"></div>
       <div class="shapes-holder" id="shapesHolder" style="display:none; justify-content:center;"></div>
+      <div class="compare-holder" id="compareHolder" style="display:none; justify-content:center;"></div>
       <div class="question-text" id="questionText"></div>
     </div>
     <div class="options-grid" id="optionsGrid"></div>
@@ -540,7 +609,7 @@
 
 </div>
 
-<div class="credit">طراح بازی: نرگس سادات خداشناس 🌸</div>
+<div class="credit" id="creditBar">طراح بازی: نرگس سادات خداشناس 🌸</div>
 
 <script>
 /* ============================================================
@@ -690,14 +759,30 @@ function additionVisualHTML(a, b, type){
 
 /* ---------- Interactive subtraction: only "a" is shown; kids tap to cross out "b" of them ---------- */
 function subtractionVisualHTML(a, type){
-  let units = '';
-  for(let i = 0; i < a; i++){
-    const gapClass = (type === 'tally' && i > 0 && i % 5 === 0) ? ' group-gap' : '';
-    units += type === 'tally'
-      ? `<span class="unit-stick${gapClass}"></span>`
-      : `<span class="unit-dot"></span>`;
+  if(type === 'shapes'){
+    let units = '';
+    for(let i = 0; i < a; i++){
+      units += `<span class="unit-dot"></span>`;
+    }
+    return `<div class="interactive-units" id="interactiveUnits">${units}</div>
+      <div class="remaining-label" id="remainingLabel">باقی مونده: ${toFa(a)}</div>`;
   }
-  return `<div class="interactive-units" id="interactiveUnits">${units}</div>
+  // tally type: bundle into proper groups of 5 — the 5th stroke crosses diagonally over the previous 4
+  let groupsHtml = '';
+  let remaining = a;
+  while(remaining > 0){
+    const inGroup = Math.min(5, remaining);
+    remaining -= inGroup;
+    let inner = '';
+    for(let i = 0; i < Math.min(inGroup, 4); i++){
+      inner += `<span class="unit-stick"></span>`;
+    }
+    if(inGroup === 5){
+      inner += `<span class="unit-stick unit-diag"></span>`;
+    }
+    groupsHtml += `<span class="tally-group-interactive">${inner}</span>`;
+  }
+  return `<div class="interactive-units" id="interactiveUnits">${groupsHtml}</div>
     <div class="remaining-label" id="remainingLabel">باقی مونده: ${toFa(a)}</div>`;
 }
 function attachInteractiveUnits(){
@@ -707,9 +792,9 @@ function attachInteractiveUnits(){
     const t = e.target.closest('.unit-stick, .unit-dot');
     if(!t) return;
     t.classList.toggle('struck');
-    const total = unitsEl.children.length;
-    const struckCount = unitsEl.querySelectorAll('.struck').length;
-    const remaining = total - struckCount;
+    const all = unitsEl.querySelectorAll('.unit-stick, .unit-dot');
+    const struckCount = unitsEl.querySelectorAll('.unit-stick.struck, .unit-dot.struck').length;
+    const remaining = all.length - struckCount;
     const label = document.getElementById('remainingLabel');
     if(label) label.textContent = 'باقی مونده: ' + toFa(remaining);
   });
@@ -750,7 +835,7 @@ function makeOptions(correct, spread, min, max){
 function buildArithmetic(a, b, op, layout){
   const correct = op === '+' ? a + b : a - b;
   const text = `${toFa(a)} ${op} ${toFa(b)} = ؟`;
-  const opts = makeOptions(correct, 5, 0, 200).map(v => ({ label: toFa(v), value: v }));
+  const opts = makeOptions(correct, 5, 0, 999).map(v => ({ label: toFa(v), value: v }));
   return { text, options: opts, correctValue: correct, isClock: false, layout: layout || 'row', a, b, op };
 }
 
@@ -800,6 +885,27 @@ function genG2Sub(){
   } while(tries < 8 && Math.random() < 0.75 && onesB <= onesA);
   return buildArithmetic(a, b, '-', 'column');
 }
+/* two-digit + three-digit variants (one operand 2-digit, one 3-digit) */
+function genG2Add3(){
+  const d3 = randInt(100, 899);
+  let d2, onesA, onesB, tries = 0;
+  do{
+    d2 = randInt(10, Math.min(99, 999 - d3));
+    onesA = d3 % 10; onesB = d2 % 10;
+    tries++;
+  } while(tries < 8 && Math.random() < 0.75 && onesA + onesB < 10);
+  return buildArithmetic(d3, d2, '+', 'column');
+}
+function genG2Sub3(){
+  let a, b, onesA, onesB, tries = 0;
+  do{
+    a = randInt(110, 999);       // 3-digit (minuend, on top)
+    b = randInt(10, Math.min(99, a - 1)); // 2-digit (subtrahend)
+    onesA = a % 10; onesB = b % 10;
+    tries++;
+  } while(tries < 8 && Math.random() < 0.75 && onesB <= onesA);
+  return buildArithmetic(a, b, '-', 'column');
+}
 
 function genTimeQuestion(grade){
   const hour = randInt(1, 12);
@@ -833,9 +939,47 @@ function genTimeQuestion(grade){
 }
 
 function generateQuestion(grade, topic){
-  if(topic === 'add') return grade === 1 ? genG1Add() : genG2Add();
-  if(topic === 'sub') return grade === 1 ? genG1Sub() : genG2Sub();
+  if(topic === 'add') return grade === 1 ? genG1Add() : (Math.random() < 0.5 ? genG2Add() : genG2Add3());
+  if(topic === 'sub') return grade === 1 ? genG1Sub() : (Math.random() < 0.5 ? genG2Sub() : genG2Sub3());
   if(topic === 'time') return genTimeQuestion(grade);
+  if(topic === 'compare') return genG2Compare();
+}
+
+/* ---------- Number comparison (مقایسه اعداد): compare two add/sub results with < > = ---------- */
+function randCompareExpr(){
+  const kind = Math.random();
+  if(kind < 0.35){
+    const n = randInt(10, 99);
+    return { text: toFa(n), value: n };
+  } else if(kind < 0.68){
+    const a = randInt(10, 89);
+    const b = randInt(1, 99 - a);
+    return { text: `${toFa(a)}+${toFa(b)}`, value: a + b };
+  } else {
+    const a = randInt(20, 99);
+    const b = randInt(1, a - 1);
+    return { text: `${toFa(a)}-${toFa(b)}`, value: a - b };
+  }
+}
+function genG2Compare(){
+  const left = randCompareExpr();
+  let right;
+  if(Math.random() < 0.3){
+    right = { text: toFa(left.value), value: left.value }; // force an "=" case sometimes
+  } else {
+    right = randCompareExpr();
+  }
+  const symbol = left.value < right.value ? '<' : (left.value > right.value ? '>' : '=');
+  const options = shuffle(['<', '>', '=']).map(s => ({ label: s, value: s }));
+  return {
+    text: `${left.text}      ?      ${right.text}`,
+    options,
+    correctValue: symbol,
+    isClock: false,
+    layout: 'compare',
+    leftText: left.text,
+    rightText: right.text
+  };
 }
 
 /* Pre-build at least 20 unique base questions per grade/topic,
@@ -870,7 +1014,7 @@ let state = {
   locked: false
 };
 
-const TOPIC_LABELS = { add: 'جمع ➕', sub: 'تفریق ➖', time: 'ساعت 🕐' };
+const TOPIC_LABELS = { add: 'جمع ➕', sub: 'تفریق ➖', time: 'ساعت 🕐', compare: 'مقایسه اعداد ⚖️' };
 const SCORE_KEY = 'mathGameTotalScore_v1';
 
 function loadScore(){
@@ -891,9 +1035,13 @@ function saveScore(){
 function goTo(screenId){
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   document.getElementById(screenId).classList.add('active');
+  const creditBar = document.getElementById('creditBar');
+  if(creditBar) creditBar.style.display = (screenId === 'screen-game') ? 'none' : 'block';
 }
 function selectGrade(g){
   state.grade = g;
+  const compareBtn = document.getElementById('topicCompareBtn');
+  if(compareBtn) compareBtn.style.display = (g === 2) ? 'flex' : 'none';
   goTo('screen-topic');
 }
 function selectTopic(t){
@@ -932,6 +1080,7 @@ function renderQuestion(q){
   const columnHolder = document.getElementById('columnHolder');
   const tallyHolder = document.getElementById('tallyHolder');
   const shapesHolder = document.getElementById('shapesHolder');
+  const compareHolder = document.getElementById('compareHolder');
   const qText = document.getElementById('questionText');
   const optionsGrid = document.getElementById('optionsGrid');
 
@@ -939,6 +1088,7 @@ function renderQuestion(q){
   columnHolder.innerHTML = ''; columnHolder.style.display = 'none';
   tallyHolder.innerHTML = ''; tallyHolder.style.display = 'none';
   shapesHolder.innerHTML = ''; shapesHolder.style.display = 'none';
+  compareHolder.innerHTML = ''; compareHolder.style.display = 'none';
   qText.textContent = '';
 
   if(q.isClock){
@@ -965,11 +1115,20 @@ function renderQuestion(q){
     shapesHolder.style.display = 'flex';
     qText.textContent = q.text;
     attachInteractiveUnits();
+  } else if(q.layout === 'compare'){
+    compareHolder.innerHTML = `
+      <div class="compare-block">
+        <div class="compare-expr">${q.leftText}</div>
+        <div class="compare-slot">؟</div>
+        <div class="compare-expr">${q.rightText}</div>
+      </div>`;
+    compareHolder.style.display = 'flex';
   } else {
     qText.textContent = q.text;
   }
 
   optionsGrid.innerHTML = '';
+  optionsGrid.style.gridTemplateColumns = (q.options.length === 3) ? '1fr 1fr 1fr' : '1fr 1fr';
   q.options.forEach(opt => {
     const btn = document.createElement('button');
     btn.className = 'option-btn';
