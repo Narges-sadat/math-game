@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>باغ ریاضی 🌈 بازی سرگرم‌کننده ریاضی</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --yellow:#FFE066;
+    --sky:#8FD8FF;
+    --pink:#FFB6D9;
+    --green:#7ED957;
+    --purple:#B98EFF;
+    --orange:#FFA552;
+    --dark:#3A2E5C;
+    --white:#FFFFFF;
+    --shadow: 6px 6px 0px rgba(58,46,92,0.25);
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;padding:0;height:100%;
+    font-family:'Vazirmatn',sans-serif;
+    direction:rtl;
+    overflow-x:hidden;
+    -webkit-tap-highlight-color: transparent;
+    user-select:none;
+  }
+  body{
+    min-height:100vh;
+    background: linear-gradient(135deg, var(--yellow) 0%, var(--sky) 45%, var(--pink) 100%);
+    background-size: 200% 200%;
+    animation: bgShift 14s ease-in-out infinite;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:14px;
+  }
+  @keyframes bgShift{
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+  }
+  .app{
+    width:100%;
+    max-width:640px;
+    min-height:640px;
+    position:relative;
+  }
+  .screen{
+    display:none;
+    flex-direction:column;
+    align-items:center;
+    gap:18px;
+    animation: popIn .45s cubic-bezier(.34,1.56,.64,1);
+  }
+  .screen.active{display:flex;}
+  @keyframes popIn{
+    from{opacity:0; transform:scale(.85) translateY(10px);}
+    to{opacity:1; transform:scale(1) translateY(0);}
+  }
+
+  /* ---------- Reusable UI ---------- */
+  h1,h2,h3{margin:0; color:var(--dark);}
+  .title-main{
+    font-size:2.1rem; font-weight:900; color:var(--dark);
+    text-shadow: 3px 3px 0 #fff, -1px -1px 0 #fff;
+    text-align:center;
+  }
+  .subtitle{font-size:1.05rem; font-weight:600; color:var(--dark); opacity:.85; text-align:center;}
+
+  .card-btn{
+    background:var(--white);
+    border:4px solid var(--dark);
+    border-radius:26px;
+    box-shadow: var(--shadow);
+    padding:18px 26px;
+    font-family:'Vazirmatn',sans-serif;
+    font-weight:800;
+    font-size:1.25rem;
+    color:var(--dark);
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:12px;
+    transition: transform .15s ease, box-shadow .15s ease;
+    width:100%;
+  }
+  .card-btn:hover{ transform: translate(-3px,-3px) rotate(-1deg); box-shadow: 9px 9px 0px rgba(58,46,92,0.25); }
+  .card-btn:active{ transform: translate(2px,2px); box-shadow: 2px 2px 0px rgba(58,46,92,0.25); }
+  .card-btn .emoji{font-size:1.8rem;}
+
+  .btn-yellow{background:var(--yellow);}
+  .btn-sky{background:var(--sky);}
+  .btn-pink{background:var(--pink);}
+  .btn-green{background:var(--green);}
+  .btn-purple{background:var(--purple); color:var(--white); text-shadow:1px 1px 0 rgba(0,0,0,.15);}
+  .btn-orange{background:var(--orange);}
+
+  .grid-2{display:grid; grid-template-columns:1fr 1fr; gap:16px; width:100%;}
+  .grid-1{display:grid; grid-template-columns:1fr; gap:14px; width:100%;}
+
+  .back-btn{
+    position:absolute; top:10px; right:10px;
+    background:var(--white);
+    border:3px solid var(--dark);
+    border-radius:16px;
+    padding:8px 16px;
+    font-weight:800;
+    font-size:1rem;
+    color:var(--dark);
+    cursor:pointer;
+    box-shadow:4px 4px 0 rgba(58,46,92,.25);
+    display:flex; align-items:center; gap:6px;
+    z-index:20;
+  }
+  .back-btn:hover{ transform: translate(-2px,-2px); }
+
+  .sound-btn{
+    position:absolute; top:10px; left:10px;
+    background:var(--white);
+    border:3px solid var(--dark);
+    border-radius:50%;
+    width:44px; height:44px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.3rem;
+    cursor:pointer;
+    box-shadow:4px 4px 0 rgba(58,46,92,.25);
+    z-index:20;
+  }
+
+  .credit{
+    position:fixed;
+    bottom:8px; left:0; right:0;
+    text-align:center;
+    font-size:.92rem;
+    font-weight:700;
+    color:var(--dark);
+    opacity:.75;
+    letter-spacing:.3px;
+  }
+
+  /* ---------- Mascot ---------- */
+  .mascot-wrap{
+    animation: floaty 3s ease-in-out infinite;
+  }
+  @keyframes floaty{
+    0%,100%{transform:translateY(0) rotate(-2deg);}
+    50%{transform:translateY(-10px) rotate(2deg);}
+  }
+
+  /* ---------- Panels ---------- */
+  .panel{
+    background:rgba(255,255,255,.55);
+    border:4px dashed var(--dark);
+    border-radius:30px;
+    padding:24px;
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:16px;
+    backdrop-filter: blur(2px);
+  }
+
+  /* ---------- Game screen ---------- */
+  .topbar{
+    width:100%;
+    display:flex; align-items:center; justify-content:space-between;
+    margin-top:52px;
+  }
+  .score-pill{
+    background:var(--white);
+    border:3px solid var(--dark);
+    border-radius:20px;
+    padding:8px 18px;
+    font-weight:900;
+    font-size:1.15rem;
+    color:var(--dark);
+    box-shadow:4px 4px 0 rgba(58,46,92,.2);
+    display:flex; align-items:center; gap:8px;
+  }
+  .topic-pill{
+    background:var(--purple);
+    color:#fff;
+    border-radius:20px;
+    padding:8px 16px;
+    font-weight:800;
+    font-size:.95rem;
+    box-shadow:4px 4px 0 rgba(58,46,92,.2);
+  }
+
+  .question-card{
+    background:#fff;
+    border:5px solid var(--dark);
+    border-radius:28px;
+    box-shadow: var(--shadow);
+    padding:26px;
+    width:100%;
+    text-align:center;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:14px;
+    min-height:120px;
+    justify-content:center;
+  }
+  .question-text{
+    font-size:2.4rem;
+    font-weight:900;
+    color:var(--dark);
+    direction:ltr;
+  }
+  .clock-holder{ display:flex; justify-content:center; }
+
+  .options-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+    width:100%;
+  }
+  .option-btn{
+    background:var(--white);
+    border:4px solid var(--dark);
+    border-radius:20px;
+    padding:16px 10px;
+    font-size:1.4rem;
+    font-weight:800;
+    color:var(--dark);
+    cursor:pointer;
+    box-shadow: 5px 5px 0 rgba(58,46,92,.2);
+    transition: transform .12s ease;
+    direction:ltr;
+  }
+  .option-btn:hover{ transform: translate(-2px,-2px); }
+  .option-btn.correct{ background:var(--green); animation: pulseGood .5s ease; }
+  .option-btn.wrong{ background:#FF7E7E; animation: shake .4s ease; }
+  .option-btn.dim{ opacity:.55; pointer-events:none; }
+
+  @keyframes pulseGood{ 0%{transform:scale(1);} 50%{transform:scale(1.12);} 100%{transform:scale(1);} }
+  @keyframes shake{
+    0%,100%{transform:translateX(0);}
+    25%{transform:translateX(-8px);}
+    75%{transform:translateX(8px);}
+  }
+
+  .feedback-msg{
+    font-size:1.3rem; font-weight:900;
+    min-height:32px;
+    color:var(--dark);
+  }
+  .feedback-msg.good{color:#2FA84F;}
+  .feedback-msg.bad{color:#D14545;}
+
+  /* confetti */
+  .confetti-piece{
+    position:fixed;
+    top:-20px;
+    width:10px;height:16px;
+    z-index:999;
+    pointer-events:none;
+    border-radius:3px;
+    animation-name: fall;
+    animation-timing-function: linear;
+  }
+  @keyframes fall{
+    to{ transform: translateY(110vh) rotate(540deg); opacity:.8; }
+  }
+
+  /* stars burst */
+  .star-burst{
+    position:fixed;
+    font-size:1.8rem;
+    pointer-events:none;
+    z-index:999;
+    animation: burstUp 1s ease-out forwards;
+  }
+  @keyframes burstUp{
+    0%{ transform: translate(0,0) scale(.4); opacity:1;}
+    100%{ transform: translate(var(--dx), var(--dy)) scale(1.3); opacity:0;}
+  }
+
+  @media (max-width:420px){
+    .title-main{font-size:1.6rem;}
+    .question-text{font-size:1.8rem;}
+    .option-btn{font-size:1.15rem;}
+  }
+
+  /* ---------- Column (vertical) addition/subtraction ---------- */
+  .column-math{
+    display:inline-flex;
+    flex-direction:column;
+    align-items:stretch;
+    direction:ltr;
+    font-variant-numeric: tabular-nums;
+    min-width:160px;
+  }
+  .col-row{
+    display:flex;
+    justify-content:flex-start;
+    align-items:center;
+    gap:16px;
+    font-size:2.5rem;
+    font-weight:900;
+    color:var(--dark);
+    line-height:1.15;
+  }
+  .col-row .op-sign{
+    width:34px;
+    text-align:right;
+    flex-shrink:0;
+  }
+  .col-row .num-val{
+    flex:1;
+    text-align:left;
+    letter-spacing:2px;
+  }
+  .col-line{
+    border-top:5px solid var(--dark);
+    border-radius:3px;
+    margin:6px 0 8px 0;
+    width:100%;
+  }
+  .col-row.result-row .num-val{
+    color:var(--purple);
+  }
+  @media (max-width:420px){
+    .col-row{font-size:1.9rem; gap:10px;}
+    .column-math{min-width:120px;}
+  }
+
+  /* ---------- Tally marks (چوب‌خط) for grade-1 addition ---------- */
+  .tally-block{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    justify-content:center;
+    flex-wrap:wrap;
+  }
+  .tally-group{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    background:#FFF9E6;
+    border:3px solid var(--dark);
+    border-radius:16px;
+    padding:8px 12px;
+  }
+  .tally-num{
+    font-weight:800;
+    margin-top:4px;
+    color:var(--dark);
+    font-size:1.15rem;
+  }
+  .tally-plus{
+    font-size:2rem;
+    font-weight:900;
+    color:var(--dark);
+  }
+  .tally-empty{
+    font-size:1.4rem;
+    font-weight:800;
+    color:var(--dark);
+    padding:10px;
+  }
+
+  /* ---------- Shape dots (شکل) for grade-1 subtraction ---------- */
+  .shapes-wrap{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    justify-content:center;
+    max-width:320px;
+  }
+  .shape-dot{
+    width:28px;
+    height:28px;
+    border-radius:50%;
+    background:var(--sky);
+    border:3px solid var(--dark);
+    position:relative;
+    flex-shrink:0;
+  }
+  .shape-dot.removed{
+    background:#eee;
+    border-color:#c9c9c9;
+  }
+  .shape-dot.removed::after{
+    content:'✕';
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#D14545;
+    font-weight:900;
+    font-size:.85rem;
+  }
+
+  /* ---------- Shape groups for grade-1 addition (alt. to tally) ---------- */
+  .dots-group{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    max-width:170px;
+    justify-content:center;
+    background:#FFF9E6;
+    border:3px solid var(--dark);
+    border-radius:16px;
+    padding:8px;
+  }
+  .dot-gap{ width:8px; flex-shrink:0; }
+
+  /* ---------- Interactive units for grade-1 subtraction (kids cross out) ---------- */
+  .interactive-units{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    justify-content:center;
+    max-width:300px;
+    direction:ltr;
+    margin:0 auto;
+  }
+  .unit-stick{
+    width:8px;
+    height:38px;
+    background:var(--dark);
+    border-radius:3px;
+    cursor:pointer;
+    position:relative;
+    transition:opacity .15s;
+    flex-shrink:0;
+  }
+  .unit-stick.group-gap{ margin-right:10px; }
+  .unit-stick.struck{ opacity:.35; }
+  .unit-stick.struck::after{
+    content:'';
+    position:absolute;
+    left:-8px; top:16px;
+    width:24px; height:4px;
+    background:#D14545;
+    border-radius:2px;
+  }
+  .unit-dot{
+    width:28px; height:28px;
+    border-radius:50%;
+    background:var(--sky);
+    border:3px solid var(--dark);
+    cursor:pointer;
+    position:relative;
+    flex-shrink:0;
+    transition:background .15s;
+  }
+  .unit-dot.struck{ background:#eee; border-color:#c9c9c9; }
+  .unit-dot.struck::after{
+    content:'✕';
+    position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    color:#D14545; font-weight:900; font-size:.85rem;
+  }
+  .remaining-label{
+    text-align:center;
+    font-weight:800;
+    font-size:1.1rem;
+    color:var(--purple);
+    margin-top:10px;
+  }
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- ===================== MAIN MENU ===================== -->
+  <div class="screen active" id="screen-menu">
+    <div class="sound-btn" id="soundToggle" title="صدا">🔊</div>
+    <div class="mascot-wrap" id="mascotMain"></div>
+    <div class="title-main">باغ ریاضی 🌈</div>
+    <div class="subtitle">بازی سرگرم‌کننده ریاضی برای پایه اول و دوم دبستان</div>
+    <div class="panel">
+      <div class="grid-1">
+        <button class="card-btn btn-green" onclick="goTo('screen-grade')"><span class="emoji">🚀</span> شروع بازی</button>
+      </div>
+      <div class="score-pill" id="menuScorePill">⭐ امتیاز کل: <span id="menuScoreVal">۰</span></div>
+    </div>
+  </div>
+
+  <!-- ===================== GRADE SELECT ===================== -->
+  <div class="screen" id="screen-grade">
+    <button class="back-btn" onclick="goTo('screen-menu')">➡ بازگشت</button>
+    <div class="mascot-wrap" id="mascotGrade"></div>
+    <h2 class="title-main" style="font-size:1.6rem;">پایه‌ات رو انتخاب کن</h2>
+    <div class="panel">
+      <div class="grid-2">
+        <button class="card-btn btn-yellow" onclick="selectGrade(1)">
+          <span class="emoji">🐣</span> پایه اول
+        </button>
+        <button class="card-btn btn-sky" onclick="selectGrade(2)">
+          <span class="emoji">🦁</span> پایه دوم
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== TOPIC SELECT ===================== -->
+  <div class="screen" id="screen-topic">
+    <button class="back-btn" onclick="goTo('screen-grade')">➡ بازگشت</button>
+    <div class="mascot-wrap" id="mascotTopic"></div>
+    <h2 class="title-main" style="font-size:1.6rem;">چه چیزی تمرین کنیم؟</h2>
+    <div class="panel">
+      <div class="grid-1">
+        <button class="card-btn btn-pink" onclick="selectTopic('add')"><span class="emoji">➕</span> جمع</button>
+        <button class="card-btn btn-purple" onclick="selectTopic('sub')"><span class="emoji">➖</span> تفریق</button>
+        <button class="card-btn btn-orange" onclick="selectTopic('time')"><span class="emoji">🕐</span> ساعت</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== GAME SCREEN ===================== -->
+  <div class="screen" id="screen-game">
+    <button class="back-btn" onclick="goTo('screen-topic')">➡ بازگشت</button>
+    <div class="topbar">
+      <div class="score-pill">⭐ <span id="gameScoreVal">۰</span></div>
+      <div class="topic-pill" id="gameTopicLabel"></div>
+    </div>
+    <div class="mascot-wrap" id="mascotGame" style="width:80px;"></div>
+    <div class="question-card">
+      <div class="clock-holder" id="clockHolder"></div>
+      <div class="column-holder" id="columnHolder" style="display:none; justify-content:center;"></div>
+      <div class="tally-holder" id="tallyHolder" style="display:none; justify-content:center;"></div>
+      <div class="shapes-holder" id="shapesHolder" style="display:none; justify-content:center;"></div>
+      <div class="question-text" id="questionText"></div>
+    </div>
+    <div class="options-grid" id="optionsGrid"></div>
+    <div class="feedback-msg" id="feedbackMsg">&nbsp;</div>
+  </div>
+
+</div>
+
+<div class="credit">طراح بازی: نرگس سادات خداشناس 🌸</div>
+
+<script>
+/* ============================================================
+   UTILITIES
+   ============================================================ */
+const FA_DIGITS = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+function toFa(n){
+  return String(n).split('').map(c => /[0-9]/.test(c) ? FA_DIGITS[c] : c).join('');
+}
+function randInt(min, max){
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+function shuffle(arr){
+  for(let i = arr.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+/* ============================================================
+   MASCOT (simple SVG bear, cute & consistent character)
+   ============================================================ */
+function mascotSVG(mood, size){
+  size = size || 110;
+  let mouth = 'M75,118 Q100,140 125,118';   // happy
+  let extra = '';
+  if(mood === 'celebrate'){
+    mouth = 'M70,112 Q100,150 130,112 Q100,132 70,112 Z';
+    extra = `<text x="30" y="40" font-size="26">✨</text><text x="150" y="50" font-size="26">✨</text>`;
+  } else if(mood === 'oops'){
+    mouth = 'M78,124 Q100,110 122,124';
+    extra = `<text x="140" y="70" font-size="22">💭</text>`;
+  }
+  return `
+  <svg viewBox="0 0 200 200" width="${size}" height="${size}">
+    <ellipse cx="55" cy="55" rx="22" ry="22" fill="#C98A56" stroke="#3A2E5C" stroke-width="5"/>
+    <ellipse cx="145" cy="55" rx="22" ry="22" fill="#C98A56" stroke="#3A2E5C" stroke-width="5"/>
+    <ellipse cx="55" cy="55" rx="10" ry="10" fill="#F6D3A9"/>
+    <ellipse cx="145" cy="55" rx="10" ry="10" fill="#F6D3A9"/>
+    <circle cx="100" cy="105" r="70" fill="#DBA36B" stroke="#3A2E5C" stroke-width="6"/>
+    <circle cx="75" cy="95" r="9" fill="#3A2E5C"/>
+    <circle cx="125" cy="95" r="9" fill="#3A2E5C"/>
+    <circle cx="78" cy="91" r="2.5" fill="#fff"/>
+    <circle cx="128" cy="91" r="2.5" fill="#fff"/>
+    <ellipse cx="100" cy="118" rx="22" ry="16" fill="#F6D3A9"/>
+    <ellipse cx="100" cy="112" rx="8" ry="6" fill="#3A2E5C"/>
+    <path d="${mouth}" stroke="#3A2E5C" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <ellipse cx="60" cy="128" rx="10" ry="6" fill="#FFB6D9" opacity="0.7"/>
+    <ellipse cx="140" cy="128" rx="10" ry="6" fill="#FFB6D9" opacity="0.7"/>
+    ${extra}
+  </svg>`;
+}
+function setMascot(id, mood){
+  document.getElementById(id).innerHTML = mascotSVG(mood);
+}
+
+/* ============================================================
+   ANALOG CLOCK SVG
+   ============================================================ */
+function clockSVG(hour, minute){
+  const minuteAngle = minute * 6;
+  const hourAngle = (hour % 12) * 30 + minute * 0.5;
+  let ticks = '';
+  let numbers = '';
+  for(let i = 1; i <= 12; i++){
+    const ang = (i * 30 - 90) * Math.PI / 180;
+    const x = 100 + 74 * Math.cos(ang);
+    const y = 100 + 74 * Math.sin(ang);
+    numbers += `<text x="${x}" y="${y+7}" font-size="17" font-weight="800" fill="#3A2E5C" text-anchor="middle">${toFa(i)}</text>`;
+  }
+  for(let i = 0; i < 60; i += 5){
+    const ang = (i * 6 - 90) * Math.PI / 180;
+    const x1 = 100 + 86 * Math.cos(ang), y1 = 100 + 86 * Math.sin(ang);
+    const x2 = 100 + 92 * Math.cos(ang), y2 = 100 + 92 * Math.sin(ang);
+    ticks += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#3A2E5C" stroke-width="3"/>`;
+  }
+  const hx = 100 + 42 * Math.cos((hourAngle - 90) * Math.PI / 180);
+  const hy = 100 + 42 * Math.sin((hourAngle - 90) * Math.PI / 180);
+  const mx = 100 + 64 * Math.cos((minuteAngle - 90) * Math.PI / 180);
+  const my = 100 + 64 * Math.sin((minuteAngle - 90) * Math.PI / 180);
+  return `
+  <svg viewBox="0 0 200 200" width="200" height="200">
+    <circle cx="100" cy="100" r="95" fill="#FFF9E6" stroke="#3A2E5C" stroke-width="7"/>
+    ${ticks}
+    ${numbers}
+    <line x1="100" y1="100" x2="${hx}" y2="${hy}" stroke="#3A2E5C" stroke-width="7" stroke-linecap="round"/>
+    <line x1="100" y1="100" x2="${mx}" y2="${my}" stroke="#FF6B9D" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="100" cy="100" r="7" fill="#3A2E5C"/>
+  </svg>`;
+}
+function timeString(hour, minute){
+  return toFa(hour) + ':' + toFa(String(minute).padStart(2, '0'));
+}
+
+/* ---------- Tally marks (چوب‌خط) — bundled in groups of 5 ---------- */
+function tallyGroupsSVG(count){
+  if(count <= 0){
+    return `<div class="tally-empty">۰</div>`;
+  }
+  const color = '#3A2E5C';
+  const strikeColor = '#FF6B9D';
+  const groupsCount = Math.ceil(count / 5);
+  const groupWidth = 42;
+  let remaining = count;
+  let marks = '';
+  for(let g = 0; g < groupsCount; g++){
+    const inGroup = Math.min(5, remaining);
+    remaining -= inGroup;
+    const xBase = g * groupWidth + 12;
+    const vertCount = Math.min(inGroup, 4);
+    for(let i = 0; i < vertCount; i++){
+      const x = xBase + i * 8;
+      marks += `<line x1="${x}" y1="8" x2="${x}" y2="46" stroke="${color}" stroke-width="4" stroke-linecap="round"/>`;
+    }
+    if(inGroup === 5){
+      const x1 = xBase - 4, y1 = 42, x2 = xBase + 3 * 8 + 4, y2 = 10;
+      marks += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${strikeColor}" stroke-width="4" stroke-linecap="round"/>`;
+    }
+  }
+  const totalWidth = groupsCount * groupWidth + 14;
+  return `<svg viewBox="0 0 ${totalWidth} 56" width="${totalWidth}" height="56">${marks}</svg>`;
+}
+function tallyBlockHTML(a, b){
+  return `<div class="tally-block">
+    <div class="tally-group">${tallyGroupsSVG(a)}<div class="tally-num">${toFa(a)}</div></div>
+    <div class="tally-plus">➕</div>
+    <div class="tally-group">${tallyGroupsSVG(b)}<div class="tally-num">${toFa(b)}</div></div>
+  </div>`;
+}
+function dotsGroupHTML(count){
+  let dots = '';
+  for(let i = 0; i < count; i++){
+    dots += `<span class="shape-dot kept"></span>`;
+    if((i + 1) % 5 === 0 && i + 1 < count) dots += `<span class="dot-gap"></span>`;
+  }
+  return `<div class="dots-group">${dots}</div>`;
+}
+function additionVisualHTML(a, b, type){
+  if(type === 'tally') return tallyBlockHTML(a, b);
+  return `<div class="tally-block">
+    <div class="tally-group">${dotsGroupHTML(a)}<div class="tally-num">${toFa(a)}</div></div>
+    <div class="tally-plus">➕</div>
+    <div class="tally-group">${dotsGroupHTML(b)}<div class="tally-num">${toFa(b)}</div></div>
+  </div>`;
+}
+
+/* ---------- Interactive subtraction: only "a" is shown; kids tap to cross out "b" of them ---------- */
+function subtractionVisualHTML(a, type){
+  let units = '';
+  for(let i = 0; i < a; i++){
+    const gapClass = (type === 'tally' && i > 0 && i % 5 === 0) ? ' group-gap' : '';
+    units += type === 'tally'
+      ? `<span class="unit-stick${gapClass}"></span>`
+      : `<span class="unit-dot"></span>`;
+  }
+  return `<div class="interactive-units" id="interactiveUnits">${units}</div>
+    <div class="remaining-label" id="remainingLabel">باقی مونده: ${toFa(a)}</div>`;
+}
+function attachInteractiveUnits(){
+  const unitsEl = document.getElementById('interactiveUnits');
+  if(!unitsEl) return;
+  unitsEl.addEventListener('click', (e) => {
+    const t = e.target.closest('.unit-stick, .unit-dot');
+    if(!t) return;
+    t.classList.toggle('struck');
+    const total = unitsEl.children.length;
+    const struckCount = unitsEl.querySelectorAll('.struck').length;
+    const remaining = total - struckCount;
+    const label = document.getElementById('remainingLabel');
+    if(label) label.textContent = 'باقی مونده: ' + toFa(remaining);
+  });
+}
+
+/* ---------- Alternate between tally / shapes across consecutive grade-1 questions ---------- */
+let g1VisualToggle = 0;
+function nextG1VisualType(){
+  const t = (g1VisualToggle % 2 === 0) ? 'tally' : 'shapes';
+  g1VisualToggle++;
+  return t;
+}
+
+/* ============================================================
+   QUESTION GENERATORS
+   (ranges reflect grade1 / grade2 Iranian elementary math curriculum:
+    grade1 -> numbers within 0-20, no carrying/borrowing
+    grade2 -> two-digit numbers within 0-99, with carrying/borrowing)
+   ============================================================ */
+function makeOptions(correct, spread, min, max){
+  const opts = new Set([correct]);
+  let guard = 0;
+  while(opts.size < 4 && guard < 200){
+    guard++;
+    const v = correct + randInt(-spread, spread);
+    if(v < min || v > max || v === correct) continue;
+    opts.add(v);
+  }
+  // fallback if range too tight
+  let filler = min;
+  while(opts.size < 4 && filler <= max){
+    if(filler !== correct) opts.add(filler);
+    filler++;
+  }
+  return shuffle([...opts]);
+}
+
+function buildArithmetic(a, b, op, layout){
+  const correct = op === '+' ? a + b : a - b;
+  const text = `${toFa(a)} ${op} ${toFa(b)} = ؟`;
+  const opts = makeOptions(correct, 5, 0, 200).map(v => ({ label: toFa(v), value: v }));
+  return { text, options: opts, correctValue: correct, isClock: false, layout: layout || 'row', a, b, op };
+}
+
+function genG1Add(){
+  const vtype = nextG1VisualType();
+  if(Math.random() < 0.5){
+    const a = randInt(0, 9);
+    const b = randInt(0, 9 - a);
+    return buildArithmetic(a, b, '+', 'add-' + vtype);
+  } else {
+    const onesA = randInt(0, 8);
+    const a = 10 + onesA;
+    const b = randInt(0, 9 - onesA);
+    return buildArithmetic(a, b, '+', 'add-' + vtype);
+  }
+}
+function genG1Sub(){
+  const vtype = nextG1VisualType();
+  if(Math.random() < 0.5){
+    const a = randInt(1, 9);
+    const b = randInt(0, a);
+    return buildArithmetic(a, b, '-', 'sub-' + vtype);
+  } else {
+    const onesA = randInt(0, 9);
+    const a = 10 + onesA;
+    const b = randInt(0, onesA);
+    return buildArithmetic(a, b, '-', 'sub-' + vtype);
+  }
+}
+function genG2Add(){
+  let a, b, onesA, onesB, tries = 0;
+  do{
+    a = randInt(10, 89);
+    b = randInt(10, Math.min(89, 99 - a));
+    onesA = a % 10; onesB = b % 10;
+    tries++;
+  } while(tries < 8 && Math.random() < 0.75 && onesA + onesB < 10);
+  return buildArithmetic(a, b, '+', 'column');
+}
+function genG2Sub(){
+  let a, b, onesA, onesB, tries = 0;
+  do{
+    a = randInt(20, 99);
+    b = randInt(10, a - 1);
+    onesA = a % 10; onesB = b % 10;
+    tries++;
+  } while(tries < 8 && Math.random() < 0.75 && onesB <= onesA);
+  return buildArithmetic(a, b, '-', 'column');
+}
+
+function genTimeQuestion(grade){
+  const hour = randInt(1, 12);
+  let minute;
+  const g2choices = [0,5,10,15,20,25,30,35,40,45,50,55];
+  if(grade === 1){
+    minute = Math.random() < 0.5 ? 0 : 30;
+  } else {
+    minute = g2choices[randInt(0, g2choices.length - 1)];
+  }
+  const correctStr = timeString(hour, minute);
+  const opts = new Set([correctStr]);
+  let guard = 0;
+  while(opts.size < 4 && guard < 200){
+    guard++;
+    const h = randInt(1, 12);
+    let m;
+    if(grade === 1){ m = Math.random() < 0.5 ? 0 : 30; }
+    else { m = g2choices[randInt(0, g2choices.length - 1)]; }
+    const s = timeString(h, m);
+    if(s !== correctStr) opts.add(s);
+  }
+  const options = shuffle([...opts]).map(s => ({ label: s, value: s }));
+  return {
+    text: 'ساعت چنده؟',
+    options,
+    correctValue: correctStr,
+    isClock: true,
+    hour, minute
+  };
+}
+
+function generateQuestion(grade, topic){
+  if(topic === 'add') return grade === 1 ? genG1Add() : genG2Add();
+  if(topic === 'sub') return grade === 1 ? genG1Sub() : genG2Sub();
+  if(topic === 'time') return genTimeQuestion(grade);
+}
+
+/* Pre-build at least 20 unique base questions per grade/topic,
+   then the SAME generator functions keep producing infinite
+   further questions using identical templates & ranges. */
+function buildBasePool(grade, topic){
+  const pool = [];
+  const seen = new Set();
+  let guard = 0;
+  while(pool.length < 20 && guard < 500){
+    guard++;
+    const q = generateQuestion(grade, topic);
+    const key = q.isClock ? ('c'+q.hour+'-'+q.minute) : ('a'+q.correctValue+q.text);
+    if(!seen.has(key)){
+      seen.add(key);
+      pool.push(q);
+    }
+  }
+  return pool;
+}
+
+/* ============================================================
+   STATE
+   ============================================================ */
+let state = {
+  grade: null,
+  topic: null,
+  pool: [],
+  poolIndex: 0,
+  score: 0,
+  soundOn: true,
+  locked: false
+};
+
+const TOPIC_LABELS = { add: 'جمع ➕', sub: 'تفریق ➖', time: 'ساعت 🕐' };
+const SCORE_KEY = 'mathGameTotalScore_v1';
+
+function loadScore(){
+  const v = localStorage.getItem(SCORE_KEY);
+  state.score = v ? parseInt(v, 10) || 0 : 0;
+  document.getElementById('menuScoreVal').textContent = toFa(state.score);
+  document.getElementById('gameScoreVal').textContent = toFa(state.score);
+}
+function saveScore(){
+  localStorage.setItem(SCORE_KEY, String(state.score));
+  document.getElementById('menuScoreVal').textContent = toFa(state.score);
+  document.getElementById('gameScoreVal').textContent = toFa(state.score);
+}
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+function goTo(screenId){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+}
+function selectGrade(g){
+  state.grade = g;
+  goTo('screen-topic');
+}
+function selectTopic(t){
+  state.topic = t;
+  state.pool = buildBasePool(state.grade, t);
+  state.poolIndex = 0;
+  document.getElementById('gameTopicLabel').textContent =
+    (state.grade === 1 ? 'پایه اول' : 'پایه دوم') + ' - ' + TOPIC_LABELS[t];
+  goTo('screen-game');
+  setMascot('mascotGame', 'happy');
+  nextQuestion();
+}
+
+/* ============================================================
+   GAME LOOP
+   ============================================================ */
+let currentQuestion = null;
+
+function nextQuestion(){
+  state.locked = false;
+  document.getElementById('feedbackMsg').textContent = '\u00A0';
+  document.getElementById('feedbackMsg').className = 'feedback-msg';
+
+  if(state.poolIndex < state.pool.length){
+    currentQuestion = state.pool[state.poolIndex];
+    state.poolIndex++;
+  } else {
+    // INFINITE MODE: keep using the same generator templates/ranges forever
+    currentQuestion = generateQuestion(state.grade, state.topic);
+  }
+  renderQuestion(currentQuestion);
+}
+
+function renderQuestion(q){
+  const clockHolder = document.getElementById('clockHolder');
+  const columnHolder = document.getElementById('columnHolder');
+  const tallyHolder = document.getElementById('tallyHolder');
+  const shapesHolder = document.getElementById('shapesHolder');
+  const qText = document.getElementById('questionText');
+  const optionsGrid = document.getElementById('optionsGrid');
+
+  clockHolder.innerHTML = ''; clockHolder.style.display = 'none';
+  columnHolder.innerHTML = ''; columnHolder.style.display = 'none';
+  tallyHolder.innerHTML = ''; tallyHolder.style.display = 'none';
+  shapesHolder.innerHTML = ''; shapesHolder.style.display = 'none';
+  qText.textContent = '';
+
+  if(q.isClock){
+    clockHolder.innerHTML = clockSVG(q.hour, q.minute);
+    clockHolder.style.display = 'flex';
+    qText.textContent = q.text;
+  } else if(q.layout === 'column'){
+    columnHolder.innerHTML = `
+      <div class="column-math">
+        <div class="col-row"><span class="op-sign">&nbsp;</span><span class="num-val">${toFa(q.a)}</span></div>
+        <div class="col-row"><span class="op-sign">${q.op}</span><span class="num-val">${toFa(q.b)}</span></div>
+        <div class="col-line"></div>
+        <div class="col-row result-row"><span class="op-sign">&nbsp;</span><span class="num-val">؟</span></div>
+      </div>`;
+    columnHolder.style.display = 'flex';
+  } else if(q.layout === 'add-tally' || q.layout === 'add-shapes'){
+    const type = q.layout === 'add-tally' ? 'tally' : 'shapes';
+    tallyHolder.innerHTML = additionVisualHTML(q.a, q.b, type);
+    tallyHolder.style.display = 'flex';
+    qText.textContent = q.text;
+  } else if(q.layout === 'sub-tally' || q.layout === 'sub-shapes'){
+    const type = q.layout === 'sub-tally' ? 'tally' : 'shapes';
+    shapesHolder.innerHTML = subtractionVisualHTML(q.a, type);
+    shapesHolder.style.display = 'flex';
+    qText.textContent = q.text;
+    attachInteractiveUnits();
+  } else {
+    qText.textContent = q.text;
+  }
+
+  optionsGrid.innerHTML = '';
+  q.options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = opt.label;
+    btn.dataset.value = String(opt.value);
+    btn.onclick = () => handleAnswer(opt, btn);
+    optionsGrid.appendChild(btn);
+  });
+}
+
+function handleAnswer(opt, btnEl){
+  if(state.locked) return;
+  state.locked = true;
+  const allBtns = document.querySelectorAll('.option-btn');
+  const isCorrect = opt.value === currentQuestion.correctValue;
+
+  allBtns.forEach(b => b.classList.add('dim'));
+
+  if(isCorrect){
+    btnEl.classList.remove('dim');
+    btnEl.classList.add('correct');
+    state.score += 10;
+    saveScore();
+    document.getElementById('feedbackMsg').textContent = 'آفرین! 🎉 درسته';
+    document.getElementById('feedbackMsg').className = 'feedback-msg good';
+    setMascot('mascotGame', 'celebrate');
+    launchConfetti();
+    launchStars(btnEl);
+    playChime(true);
+  } else {
+    btnEl.classList.remove('dim');
+    btnEl.classList.add('wrong');
+    document.getElementById('feedbackMsg').textContent = 'اشکالی نداره، دوباره تلاش می‌کنیم 💪';
+    document.getElementById('feedbackMsg').className = 'feedback-msg bad';
+    setMascot('mascotGame', 'oops');
+    playChime(false);
+    // reveal correct
+    allBtns.forEach(b => {
+      if(b.dataset.value === String(currentQuestion.correctValue)){
+        b.classList.remove('dim');
+        b.classList.add('correct');
+      }
+    });
+  }
+
+  setTimeout(() => {
+    setMascot('mascotGame', 'happy');
+    nextQuestion();
+  }, isCorrect ? 1100 : 1700);
+}
+
+/* ============================================================
+   EFFECTS: confetti + star burst
+   ============================================================ */
+const CONFETTI_COLORS = ['#FFE066','#8FD8FF','#FFB6D9','#7ED957','#B98EFF','#FFA552'];
+function launchConfetti(){
+  const count = 26;
+  for(let i = 0; i < count; i++){
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.left = Math.random() * 100 + 'vw';
+    el.style.background = CONFETTI_COLORS[randInt(0, CONFETTI_COLORS.length - 1)];
+    const duration = 1.6 + Math.random() * 1.2;
+    el.style.animationDuration = duration + 's';
+    el.style.transform = `rotate(${randInt(0,360)}deg)`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), duration * 1000 + 100);
+  }
+}
+function launchStars(anchorEl){
+  const rect = anchorEl.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const symbols = ['⭐','✨','🌟'];
+  for(let i = 0; i < 8; i++){
+    const el = document.createElement('div');
+    el.className = 'star-burst';
+    el.textContent = symbols[randInt(0, symbols.length - 1)];
+    el.style.left = cx + 'px';
+    el.style.top = cy + 'px';
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 60 + Math.random() * 60;
+    el.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+    el.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1100);
+  }
+}
+
+/* ============================================================
+   SOUND (Web Audio API - lightweight synthesized tones)
+   ============================================================ */
+let audioCtx = null;
+function ensureAudio(){
+  if(!audioCtx){
+    try{ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+    catch(e){ audioCtx = null; }
+  }
+  return audioCtx;
+}
+function playTone(freq, start, dur, type, gainVal){
+  const ctx = ensureAudio();
+  if(!ctx || !state.soundOn) return;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type || 'sine';
+  osc.frequency.value = freq;
+  gain.gain.value = gainVal || 0.08;
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  const t0 = ctx.currentTime + start;
+  osc.start(t0);
+  gain.gain.setValueAtTime(gain.gain.value, t0);
+  gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+  osc.stop(t0 + dur + 0.02);
+}
+function playChime(good){
+  if(good){
+    playTone(523.25, 0, 0.15, 'triangle');
+    playTone(659.25, 0.12, 0.15, 'triangle');
+    playTone(783.99, 0.24, 0.25, 'triangle');
+  } else {
+    playTone(300, 0, 0.18, 'sine', 0.06);
+    playTone(220, 0.15, 0.22, 'sine', 0.06);
+  }
+}
+
+/* gentle looping background melody (very soft, toggleable) */
+let bgInterval = null;
+const BG_NOTES = [392,440,523.25,440,392,349.23,392,523.25];
+let bgStep = 0;
+function startBgMusic(){
+  if(bgInterval) return;
+  bgInterval = setInterval(() => {
+    if(state.soundOn){
+      playTone(BG_NOTES[bgStep % BG_NOTES.length], 0, 0.5, 'sine', 0.025);
+    }
+    bgStep++;
+  }, 650);
+}
+document.getElementById('soundToggle').addEventListener('click', () => {
+  state.soundOn = !state.soundOn;
+  document.getElementById('soundToggle').textContent = state.soundOn ? '🔊' : '🔇';
+  if(state.soundOn) ensureAudio();
+});
+
+/* start audio context on first user interaction (browser autoplay policies) */
+document.body.addEventListener('click', () => { ensureAudio(); startBgMusic(); }, { once: true });
+
+/* ============================================================
+   INIT
+   ============================================================ */
+setMascot('mascotMain', 'happy');
+setMascot('mascotGrade', 'happy');
+setMascot('mascotTopic', 'happy');
+setMascot('mascotGame', 'happy');
+loadScore();
+</script>
+</body>
+</html>
