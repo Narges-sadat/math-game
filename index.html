@@ -181,6 +181,8 @@
     width:100%;
     display:flex; align-items:center; justify-content:space-between;
     margin-top:8px;
+    flex-wrap:wrap;
+    gap:8px;
   }
   .score-pill{
     background:var(--white);
@@ -342,6 +344,122 @@
     .column-math{min-width:120px;}
   }
 
+  /* ---------- Base-10 blocks (صدتایی/ده‌تایی/یکی) for grade-2 add/sub ---------- */
+  .base10-pair{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    justify-content:center;
+    flex-wrap:wrap;
+    direction:ltr;
+  }
+  .base10-block{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:5px;
+    background:#FFF9E6;
+    border:3px solid var(--dark);
+    border-radius:16px;
+    padding:8px 10px;
+    max-width:190px;
+  }
+  .base10-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:3px;
+    justify-content:center;
+  }
+  .base10-num{
+    font-weight:800;
+    color:var(--dark);
+    margin-top:2px;
+    font-size:1.05rem;
+  }
+  .base10-legend{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+    flex-wrap:wrap;
+    font-size:.75rem;
+    font-weight:700;
+    color:var(--dark);
+    opacity:.8;
+    margin-top:2px;
+  }
+  .base10-legend span{ display:flex; align-items:center; gap:3px; }
+
+  /* ---------- Progress dashboard ---------- */
+  .dash-row{
+    background:#fff;
+    border:3px solid var(--dark);
+    border-radius:16px;
+    padding:10px 14px;
+    margin-bottom:10px;
+  }
+  .dash-row-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-weight:800;
+    color:var(--dark);
+    margin-bottom:6px;
+  }
+  .dash-label{ font-size:.95rem; }
+  .dash-pct{ font-size:.95rem; }
+  .dash-bar-bg{
+    width:100%;
+    height:12px;
+    background:#eee;
+    border-radius:8px;
+    overflow:hidden;
+    border:2px solid var(--dark);
+  }
+  .dash-bar-fill{
+    height:100%;
+    border-radius:8px;
+    transition:width .4s ease;
+  }
+  .dash-row-sub{
+    margin-top:6px;
+    font-size:.85rem;
+    font-weight:700;
+    color:var(--dark);
+    opacity:.75;
+  }
+  .dash-tip{
+    background:var(--yellow);
+    border:3px dashed var(--dark);
+    border-radius:16px;
+    padding:10px 14px;
+    font-weight:800;
+    font-size:.95rem;
+    color:var(--dark);
+    text-align:center;
+    margin-bottom:14px;
+  }
+
+  /* ---------- Session complete panel (after 20 questions) ---------- */
+  .session-complete{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:16px;
+    width:100%;
+  }
+  .complete-msg{
+    font-size:1.1rem;
+    font-weight:800;
+    color:var(--dark);
+    text-align:center;
+    line-height:2;
+    background:#fff;
+    border:4px solid var(--dark);
+    border-radius:24px;
+    padding:18px;
+    box-shadow: var(--shadow);
+  }
+
   /* ---------- Tally marks (چوب‌خط) for grade-1 addition ---------- */
   .tally-block{
     display:flex;
@@ -355,10 +473,13 @@
     display:flex;
     flex-direction:column;
     align-items:center;
+    justify-content:center;
     background:#FFF9E6;
     border:3px solid var(--dark);
     border-radius:16px;
     padding:8px 12px;
+    min-width:46px;
+    min-height:46px;
   }
   .tally-num{
     font-weight:800;
@@ -549,8 +670,22 @@
     <div class="panel">
       <div class="grid-1">
         <button class="card-btn btn-green" onclick="goTo('screen-grade')"><span class="emoji">🚀</span> شروع بازی</button>
+        <button class="card-btn btn-sky" onclick="goTo('screen-dashboard'); renderDashboard();"><span class="emoji">📊</span> گزارش پیشرفت</button>
       </div>
       <div class="score-pill" id="menuScorePill">⭐ امتیاز کل: <span id="menuScoreVal">۰</span></div>
+    </div>
+  </div>
+
+  <!-- ===================== PROGRESS DASHBOARD ===================== -->
+  <div class="screen" id="screen-dashboard">
+    <button class="back-btn" onclick="goTo('screen-menu')">➡ بازگشت</button>
+    <div class="mascot-wrap" id="mascotDashboard" style="margin-top:52px;"></div>
+    <h2 class="title-main" style="font-size:1.5rem;">گزارش پیشرفت 📊</h2>
+    <div class="subtitle" id="dashboardTotal">هنوز تمرینی ثبت نشده</div>
+    <div class="panel" style="align-items:stretch;">
+      <div id="dashboardRows"></div>
+      <div class="dash-tip" id="dashboardTip" style="display:none;"></div>
+      <button class="card-btn btn-pink" style="font-size:1rem;" onclick="confirmResetStats()">🗑 پاک کردن گزارش</button>
     </div>
   </div>
 
@@ -595,8 +730,9 @@
       <div class="topic-pill" id="gameTopicLabel"></div>
     </div>
     <div class="mascot-wrap" id="mascotGame" style="width:80px;"></div>
-    <div class="question-card">
+    <div class="question-card" id="questionCard">
       <div class="clock-holder" id="clockHolder"></div>
+      <div class="base10-holder" id="base10Holder" style="display:none; flex-direction:column; align-items:center; gap:6px;"></div>
       <div class="column-holder" id="columnHolder" style="display:none; justify-content:center;"></div>
       <div class="tally-holder" id="tallyHolder" style="display:none; justify-content:center;"></div>
       <div class="shapes-holder" id="shapesHolder" style="display:none; justify-content:center;"></div>
@@ -605,6 +741,15 @@
     </div>
     <div class="options-grid" id="optionsGrid"></div>
     <div class="feedback-msg" id="feedbackMsg">&nbsp;</div>
+
+    <div class="session-complete" id="sessionComplete" style="display:none;">
+      <div class="mascot-wrap" id="mascotComplete"></div>
+      <div class="complete-msg">آفرین! ۲۰ سوال این بخش رو کامل کردی! 🎉<br>حالا بریم یه موضوع دیگه رو امتحان کنیم؟<br>یا کمی استراحت کن و دوباره برگرد 🌸</div>
+      <div class="grid-1" style="width:100%;">
+        <button class="card-btn btn-green" onclick="goTo('screen-topic')">🔄 موضوع دیگه</button>
+        <button class="card-btn btn-sky" onclick="goTo('screen-menu')">🏠 منوی اصلی</button>
+      </div>
+    </div>
   </div>
 
 </div>
@@ -733,12 +878,55 @@ function tallyGroupsSVG(count){
   const totalWidth = groupsCount * groupWidth + 14;
   return `<svg viewBox="0 0 ${totalWidth} 56" width="${totalWidth}" height="56">${marks}</svg>`;
 }
-function tallyBlockHTML(a, b){
-  return `<div class="tally-block">
-    <div class="tally-group">${tallyGroupsSVG(a)}<div class="tally-num">${toFa(a)}</div></div>
-    <div class="tally-plus">➕</div>
-    <div class="tally-group">${tallyGroupsSVG(b)}<div class="tally-num">${toFa(b)}</div></div>
+
+/* ---------- Base-10 blocks (صدتایی/ده‌تایی/یکی) for grade-2 addition/subtraction ---------- */
+function hundredSquareSVG(){
+  let grid = '';
+  for(let i = 1; i < 10; i++){
+    grid += `<line x1="${i*4}" y1="0" x2="${i*4}" y2="40" stroke="#3A2E5C" stroke-width="0.5"/>`;
+    grid += `<line x1="0" y1="${i*4}" x2="40" y2="${i*4}" stroke="#3A2E5C" stroke-width="0.5"/>`;
+  }
+  return `<svg width="40" height="40" viewBox="0 0 40 40"><rect x="0.5" y="0.5" width="39" height="39" fill="#B98EFF" stroke="#3A2E5C" stroke-width="2"/>${grid}</svg>`;
+}
+function tenRodSVG(){
+  let ticks = '';
+  for(let i = 1; i < 10; i++){
+    ticks += `<line x1="0" y1="${i*4}" x2="9" y2="${i*4}" stroke="#3A2E5C" stroke-width="0.5"/>`;
+  }
+  return `<svg width="11" height="40" viewBox="0 0 11 40"><rect x="0.5" y="0.5" width="9" height="39" fill="#7ED957" stroke="#3A2E5C" stroke-width="1.5"/>${ticks}</svg>`;
+}
+function oneUnitSVG(){
+  return `<svg width="11" height="11" viewBox="0 0 11 11"><rect x="0.75" y="0.75" width="9.5" height="9.5" fill="#FFA552" stroke="#3A2E5C" stroke-width="1.5"/></svg>`;
+}
+function baseTenBlockHTML(number){
+  const hundreds = Math.floor(number / 100);
+  const tens = Math.floor((number % 100) / 10);
+  const ones = number % 10;
+  let hHtml = ''; for(let i = 0; i < hundreds; i++) hHtml += hundredSquareSVG();
+  let tHtml = ''; for(let i = 0; i < tens; i++) tHtml += tenRodSVG();
+  let oHtml = ''; for(let i = 0; i < ones; i++) oHtml += oneUnitSVG();
+  return `<div class="base10-block">
+    ${hHtml ? `<div class="base10-row">${hHtml}</div>` : ''}
+    ${tHtml ? `<div class="base10-row">${tHtml}</div>` : ''}
+    ${oHtml ? `<div class="base10-row">${oHtml}</div>` : ''}
+    <div class="base10-num">${toFa(number)}</div>
   </div>`;
+}
+function baseTenPairHTML(a, b, op){
+  return `<div class="base10-pair">
+    ${baseTenBlockHTML(a)}
+    <div class="tally-plus">${op === '+' ? '➕' : '➖'}</div>
+    ${baseTenBlockHTML(b)}
+  </div>
+  <div class="base10-legend">
+    <span>🟪 صدتایی</span><span>🟩 ده‌تایی</span><span>🟧 یکی</span>
+  </div>`;
+}
+
+function operandBoxHTML(value, type){
+  if(value === 0) return `<div class="tally-group"></div>`; // empty box only — no circle/shape, no digit
+  const inner = type === 'tally' ? tallyGroupsSVG(value) : dotsGroupHTML(value);
+  return `<div class="tally-group">${inner}<div class="tally-num">${toFa(value)}</div></div>`;
 }
 function dotsGroupHTML(count){
   let dots = '';
@@ -749,12 +937,7 @@ function dotsGroupHTML(count){
   return `<div class="dots-group">${dots}</div>`;
 }
 function additionVisualHTML(a, b, type){
-  if(type === 'tally') return tallyBlockHTML(a, b);
-  return `<div class="tally-block">
-    <div class="tally-group">${dotsGroupHTML(a)}<div class="tally-num">${toFa(a)}</div></div>
-    <div class="tally-plus">➕</div>
-    <div class="tally-group">${dotsGroupHTML(b)}<div class="tally-num">${toFa(b)}</div></div>
-  </div>`;
+  return `<div class="tally-block">${operandBoxHTML(a, type)}<div class="tally-plus">➕</div>${operandBoxHTML(b, type)}</div>`;
 }
 
 /* ---------- Interactive subtraction: only "a" is shown; kids tap to cross out "b" of them ---------- */
@@ -906,6 +1089,27 @@ function genG2Sub3(){
   } while(tries < 8 && Math.random() < 0.75 && onesB <= onesA);
   return buildArithmetic(a, b, '-', 'column');
 }
+/* full three-digit + three-digit variants */
+function genG2Add33(){
+  let a, b, onesA, onesB, tries = 0;
+  do{
+    a = randInt(100, 799);
+    b = randInt(100, Math.min(899, 999 - a));
+    onesA = a % 10; onesB = b % 10;
+    tries++;
+  } while(tries < 8 && Math.random() < 0.75 && onesA + onesB < 10);
+  return buildArithmetic(a, b, '+', 'column');
+}
+function genG2Sub33(){
+  let a, b, onesA, onesB, tries = 0;
+  do{
+    a = randInt(200, 999);
+    b = randInt(100, a - 1);
+    onesA = a % 10; onesB = b % 10;
+    tries++;
+  } while(tries < 8 && Math.random() < 0.75 && onesB <= onesA);
+  return buildArithmetic(a, b, '-', 'column');
+}
 
 function genTimeQuestion(grade){
   const hour = randInt(1, 12);
@@ -938,9 +1142,21 @@ function genTimeQuestion(grade){
   };
 }
 
+function pickG2Add(){
+  const r = Math.random();
+  if(r < 0.34) return genG2Add();
+  if(r < 0.67) return genG2Add3();
+  return genG2Add33();
+}
+function pickG2Sub(){
+  const r = Math.random();
+  if(r < 0.34) return genG2Sub();
+  if(r < 0.67) return genG2Sub3();
+  return genG2Sub33();
+}
 function generateQuestion(grade, topic){
-  if(topic === 'add') return grade === 1 ? genG1Add() : (Math.random() < 0.5 ? genG2Add() : genG2Add3());
-  if(topic === 'sub') return grade === 1 ? genG1Sub() : (Math.random() < 0.5 ? genG2Sub() : genG2Sub3());
+  if(topic === 'add') return grade === 1 ? genG1Add() : pickG2Add();
+  if(topic === 'sub') return grade === 1 ? genG1Sub() : pickG2Sub();
   if(topic === 'time') return genTimeQuestion(grade);
   if(topic === 'compare') return genG2Compare();
 }
@@ -970,7 +1186,7 @@ function genG2Compare(){
     right = randCompareExpr();
   }
   const symbol = left.value < right.value ? '<' : (left.value > right.value ? '>' : '=');
-  const options = shuffle(['<', '>', '=']).map(s => ({ label: s, value: s }));
+  const options = ['<', '=', '>'].map(s => ({ label: s, value: s }));
   return {
     text: `${left.text}      ?      ${right.text}`,
     options,
@@ -1011,10 +1227,16 @@ let state = {
   poolIndex: 0,
   score: 0,
   soundOn: true,
-  locked: false
+  locked: false,
+  questionsInSession: 0
 };
 
 const TOPIC_LABELS = { add: 'جمع ➕', sub: 'تفریق ➖', time: 'ساعت 🕐', compare: 'مقایسه اعداد ⚖️' };
+
+const CORRECT_MESSAGES = ['آفرین! 🎉 درسته', 'عالی بود! ✅', 'همینه! 🌟', 'قشنگ بود! 😊', 'دمت گرم! 🌟'];
+function pickCorrectMessage(){
+  return CORRECT_MESSAGES[randInt(0, CORRECT_MESSAGES.length - 1)];
+}
 const SCORE_KEY = 'mathGameTotalScore_v1';
 
 function loadScore(){
@@ -1027,6 +1249,84 @@ function saveScore(){
   localStorage.setItem(SCORE_KEY, String(state.score));
   document.getElementById('menuScoreVal').textContent = toFa(state.score);
   document.getElementById('gameScoreVal').textContent = toFa(state.score);
+}
+
+/* ============================================================
+   PROGRESS STATS (for parent/teacher dashboard)
+   ============================================================ */
+const STATS_KEY = 'mathGameStats_v1';
+const GRADE_TOPICS = {
+  1: ['add', 'sub', 'time'],
+  2: ['add', 'sub', 'time', 'compare']
+};
+function loadStats(){
+  try{
+    const raw = localStorage.getItem(STATS_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch(e){ return {}; }
+}
+function saveStats(stats){
+  localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+}
+function recordAnswer(grade, topic, isCorrect){
+  const stats = loadStats();
+  const key = grade + '_' + topic;
+  if(!stats[key]) stats[key] = { correct: 0, wrong: 0 };
+  if(isCorrect) stats[key].correct++; else stats[key].wrong++;
+  saveStats(stats);
+}
+function resetStats(){
+  localStorage.removeItem(STATS_KEY);
+  renderDashboard();
+}
+function renderDashboard(){
+  const stats = loadStats();
+  const container = document.getElementById('dashboardRows');
+  container.innerHTML = '';
+  let totalCorrect = 0, totalWrong = 0;
+  let weakest = null; // {label, accuracy, total}
+
+  [1, 2].forEach(grade => {
+    GRADE_TOPICS[grade].forEach(topic => {
+      const key = grade + '_' + topic;
+      const s = stats[key] || { correct: 0, wrong: 0 };
+      const total = s.correct + s.wrong;
+      totalCorrect += s.correct;
+      totalWrong += s.wrong;
+      const accuracy = total > 0 ? Math.round((s.correct / total) * 100) : null;
+      const label = (grade === 1 ? 'پایه اول' : 'پایه دوم') + ' - ' + TOPIC_LABELS[topic];
+
+      if(total >= 3 && (weakest === null || accuracy < weakest.accuracy)){
+        weakest = { label, accuracy, total };
+      }
+
+      const barColor = accuracy === null ? '#ddd' : accuracy >= 80 ? 'var(--green)' : accuracy >= 50 ? 'var(--orange)' : '#FF7E7E';
+      const row = document.createElement('div');
+      row.className = 'dash-row';
+      row.innerHTML = `
+        <div class="dash-row-top">
+          <span class="dash-label">${label}</span>
+          <span class="dash-pct">${accuracy === null ? 'بدون تمرین' : toFa(accuracy) + '٪'}</span>
+        </div>
+        <div class="dash-bar-bg"><div class="dash-bar-fill" style="width:${accuracy || 0}%; background:${barColor};"></div></div>
+        <div class="dash-row-sub">✅ ${toFa(s.correct)}    ❌ ${toFa(s.wrong)}</div>
+      `;
+      container.appendChild(row);
+    });
+  });
+
+  const totalAll = totalCorrect + totalWrong;
+  document.getElementById('dashboardTotal').textContent =
+    totalAll === 0 ? 'هنوز تمرینی ثبت نشده' :
+    `مجموع: ${toFa(totalAll)} سوال — ${toFa(Math.round((totalCorrect/totalAll)*100))}٪ درست`;
+
+  const tipEl = document.getElementById('dashboardTip');
+  if(weakest && weakest.accuracy < 80){
+    tipEl.style.display = 'block';
+    tipEl.textContent = `پیشنهاد: تمرین بیشتر روی «${weakest.label}» می‌تونه کمک کنه 🌟`;
+  } else {
+    tipEl.style.display = 'none';
+  }
 }
 
 /* ============================================================
@@ -1046,13 +1346,26 @@ function selectGrade(g){
 }
 function selectTopic(t){
   state.topic = t;
+  state.questionsInSession = 0;
   state.pool = buildBasePool(state.grade, t);
   state.poolIndex = 0;
   document.getElementById('gameTopicLabel').textContent =
     (state.grade === 1 ? 'پایه اول' : 'پایه دوم') + ' - ' + TOPIC_LABELS[t];
+  document.getElementById('sessionComplete').style.display = 'none';
+  document.getElementById('questionCard').style.display = 'flex';
+  document.getElementById('optionsGrid').style.display = 'grid';
+  document.getElementById('feedbackMsg').style.display = 'block';
   goTo('screen-game');
   setMascot('mascotGame', 'happy');
   nextQuestion();
+}
+function showSessionComplete(){
+  document.getElementById('questionCard').style.display = 'none';
+  document.getElementById('optionsGrid').style.display = 'none';
+  document.getElementById('feedbackMsg').style.display = 'none';
+  document.getElementById('sessionComplete').style.display = 'flex';
+  setMascot('mascotComplete', 'celebrate');
+  launchConfetti();
 }
 
 /* ============================================================
@@ -1077,6 +1390,7 @@ function nextQuestion(){
 
 function renderQuestion(q){
   const clockHolder = document.getElementById('clockHolder');
+  const base10Holder = document.getElementById('base10Holder');
   const columnHolder = document.getElementById('columnHolder');
   const tallyHolder = document.getElementById('tallyHolder');
   const shapesHolder = document.getElementById('shapesHolder');
@@ -1085,6 +1399,7 @@ function renderQuestion(q){
   const optionsGrid = document.getElementById('optionsGrid');
 
   clockHolder.innerHTML = ''; clockHolder.style.display = 'none';
+  base10Holder.innerHTML = ''; base10Holder.style.display = 'none';
   columnHolder.innerHTML = ''; columnHolder.style.display = 'none';
   tallyHolder.innerHTML = ''; tallyHolder.style.display = 'none';
   shapesHolder.innerHTML = ''; shapesHolder.style.display = 'none';
@@ -1096,6 +1411,8 @@ function renderQuestion(q){
     clockHolder.style.display = 'flex';
     qText.textContent = q.text;
   } else if(q.layout === 'column'){
+    base10Holder.innerHTML = baseTenPairHTML(q.a, q.b, q.op);
+    base10Holder.style.display = 'flex';
     columnHolder.innerHTML = `
       <div class="column-math">
         <div class="col-row"><span class="op-sign">&nbsp;</span><span class="num-val">${toFa(q.a)}</span></div>
@@ -1146,13 +1463,15 @@ function handleAnswer(opt, btnEl){
   const isCorrect = opt.value === currentQuestion.correctValue;
 
   allBtns.forEach(b => b.classList.add('dim'));
+  recordAnswer(state.grade, state.topic, isCorrect);
+  state.questionsInSession++;
 
   if(isCorrect){
     btnEl.classList.remove('dim');
     btnEl.classList.add('correct');
     state.score += 10;
     saveScore();
-    document.getElementById('feedbackMsg').textContent = 'آفرین! 🎉 درسته';
+    document.getElementById('feedbackMsg').textContent = pickCorrectMessage();
     document.getElementById('feedbackMsg').className = 'feedback-msg good';
     setMascot('mascotGame', 'celebrate');
     launchConfetti();
@@ -1176,7 +1495,11 @@ function handleAnswer(opt, btnEl){
 
   setTimeout(() => {
     setMascot('mascotGame', 'happy');
-    nextQuestion();
+    if(state.questionsInSession >= 20){
+      showSessionComplete();
+    } else {
+      nextQuestion();
+    }
   }, isCorrect ? 1100 : 1700);
 }
 
@@ -1281,10 +1604,17 @@ document.body.addEventListener('click', () => { ensureAudio(); startBgMusic(); }
 /* ============================================================
    INIT
    ============================================================ */
+function confirmResetStats(){
+  if(confirm('گزارش پیشرفت پاک بشه؟ این کار قابل بازگشت نیست.')){
+    resetStats();
+  }
+}
 setMascot('mascotMain', 'happy');
 setMascot('mascotGrade', 'happy');
 setMascot('mascotTopic', 'happy');
 setMascot('mascotGame', 'happy');
+setMascot('mascotDashboard', 'happy');
+setMascot('mascotComplete', 'celebrate');
 loadScore();
 </script>
 </body>
